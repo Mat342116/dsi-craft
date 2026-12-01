@@ -48,6 +48,17 @@ static u16 rgb15(int r, int g, int b) {
     return RGB15(r, g, b);
 }
 
+static const char *blockName(int block) {
+    switch (block) {
+        case GRASS: return "ERBA";
+        case DIRT:  return "TERRA";
+        case STONE: return "PIETRA";
+        case WOOD:  return "LEGNO";
+        case SAND:  return "SABBIA";
+        default:    return "ARIA";
+    }
+}
+
 static int topHeight(int x, int z) {
     if (x < 0 || x >= WORLD_SIZE || z < 0 || z >= WORLD_SIZE) return WORLD_HEIGHT;
     for (int y = WORLD_HEIGHT - 1; y >= 0; --y)
@@ -289,7 +300,7 @@ static void editTarget(bool place) {
 static void showGameHelp(void) {
     clearBottom();
     iprintf("DSi CRAFT - MONDO %d\n", activeWorld + 1);
-    iprintf("Prima persona 3D | blocco: %d\n", selectedBlock);
+    iprintf("Materiale selezionato: %s\n", blockName(selectedBlock));
     iprintf("Frecce: cammina / strafing\n");
     iprintf("Y/A: ruota visuale | X/B: guarda su/giu\n");
     iprintf("L: rompi | R: piazza\n");
