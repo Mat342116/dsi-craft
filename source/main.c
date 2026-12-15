@@ -52,6 +52,17 @@ static char blockSymbol(unsigned char block) {
     }
 }
 
+static const char *blockName(int block) {
+    switch (block) {
+        case GRASS: return "ERBA";
+        case DIRT:  return "TERRA";
+        case STONE: return "PIETRA";
+        case WOOD:  return "LEGNO";
+        case SAND:  return "SABBIA";
+        default:    return "ARIA";
+    }
+}
+
 static void generateWorld(World *world) {
     for (int x = 0; x < WORLD_SIZE; x++) {
         for (int z = 0; z < WORLD_SIZE; z++) {
