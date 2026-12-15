@@ -44,7 +44,7 @@ Il simbolo + sulla mappa indica il cursore di costruzione, non un personaggio.
 
 ## Compilazione
 
-Serve devkitPro con devkitARM, libnds e libfat installati. Eseguire `make` dalla cartella del progetto. La GitHub Action installa nds-dev prima di compilare.
+Serve devkitPro con devkitARM, libnds e libfat installati. Eseguire `make` dalla cartella del progetto. La GitHub Action usa l'immagine versionata `devkitpro/devkitarm:20260610`, che include la toolchain necessaria, quindi compila direttamente senza installare pacchetti durante il job.
 
 ## Prossimi passi
 
