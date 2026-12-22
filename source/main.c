@@ -141,39 +141,33 @@ static bool saveWorlds(void) {
     return true;
 }
 
-static void loadWorlds(void) {
-    if (!sdAvailable) return;
+static bool saveFileExists(const char *path) {
+    FILE *file = fopen(path, "rb");
+    if (file == NULL) return false;
+    fclose(file);
+    return true;
+}
 
-    FILE *file = fopen(SAVE_PATH, "rb");
-    if (file == NULL) {
-        /* Recupera il backup se la console si è spenta durante il salvataggio. */
-        if (rename(SAVE_BACKUP_PATH, SAVE_PATH) == 0)
-            file = fopen(SAVE_PATH, "rb");
-    }
-    if (file == NULL) {
-        saveOk = true; /* Primo avvio: non esiste ancora un file di salvataggio. */
-        return;
-    }
+static bool readSaveFile(const char *path, SaveData *data) {
+    FILE *file = fopen(path, "rb");
+    if (file == NULL) return false;
 
-    SaveData data;
-    size_t bytesRead = fread(&data, 1, sizeof(data), file);
+    size_t bytesRead = fread(data, 1, sizeof(*data), file);
     int extra = fgetc(file);
     fclose(file);
 
-    if (bytesRead != sizeof(data) || extra != EOF ||
-        data.magic != SAVE_MAGIC || data.version != SAVE_VERSION) {
-        saveOk = false;
-        return;
+    if (bytesRead != sizeof(*data) || extra != EOF ||
+        data->magic != SAVE_MAGIC || data->version != SAVE_VERSION) {
+        return false;
     }
 
     for (int i = 0; i < MAX_WORLDS; i++) {
-        if (data.worlds[i].used) {
+        if (data->worlds[i].used) {
             for (int x = 0; x < WORLD_SIZE; x++) {
                 for (int y = 0; y < WORLD_HEIGHT; y++) {
                     for (int z = 0; z < WORLD_SIZE; z++) {
-                        if (data.worlds[i].blocks[x][y][z] > SAND) {
-                            saveOk = false;
-                            return;
+                        if (data->worlds[i].blocks[x][y][z] > SAND) {
+                            return false;
                         }
                     }
                 }
@@ -181,8 +175,29 @@ static void loadWorlds(void) {
         }
     }
 
-    memcpy(worlds, data.worlds, sizeof(worlds));
-    saveOk = true;
+    return true;
+}
+
+static void loadWorlds(void) {
+    if (!sdAvailable) return;
+
+    SaveData data;
+    if (readSaveFile(SAVE_PATH, &data)) {
+        memcpy(worlds, data.worlds, sizeof(worlds));
+        saveOk = true;
+        return;
+    }
+
+    /* Un file principale danneggiato non deve impedire il recupero del backup.
+       Il backup viene letto senza cancellare o rinominare i file esistenti. */
+    if (readSaveFile(SAVE_BACKUP_PATH, &data)) {
+        memcpy(worlds, data.worlds, sizeof(worlds));
+        saveOk = true;
+        return;
+    }
+
+    /* Solo l'assenza di entrambi i file equivale a un primo avvio pulito. */
+    saveOk = !saveFileExists(SAVE_PATH) && !saveFileExists(SAVE_BACKUP_PATH);
 }
 
 static void showWorldMenu(void) {
